@@ -1,0 +1,37 @@
+{
+  "name": "Monochrome",
+  "dataColors": [
+    "#222222",
+    "#7A7A7A",
+    "#B5B5B5",
+    "#4A4A4A",
+    "#9A9A9A",
+    "#D0D0D0",
+    "#333333",
+    "#8C8C8C"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#222222",
+  "tableAccent": "#4A4A4A",
+  "maximum": "#222222",
+  "center": "#9A9A9A",
+  "minimum": "#E0E0E0",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "color": "#222222"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#222222"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#222222"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#4A4A4A"
+    }
+  }
+}

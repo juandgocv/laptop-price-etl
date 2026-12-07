@@ -1,0 +1,31 @@
+relationship 124305bb-3baf-5928-bc74-dd36a9c512c2
+	fromColumn: fct_price_snapshot.product_id
+	toColumn: dim_product.product_id
+
+relationship 00360cb4-b508-505b-babf-50ee2c5a0031
+	fromColumn: mart_price_movers.product_id
+	toColumn: dim_product.product_id
+
+relationship 1c629465-5921-54f2-89a6-0fe5ac499a11
+	fromColumn: fct_price_snapshot.snapshot_date
+	toColumn: dim_date.Date
+
+relationship a982e87a-c5dc-534b-9810-8f9b78973965
+	fromColumn: mart_brand_share.snapshot_date
+	toColumn: dim_date.Date
+
+relationship 2c4a323d-c972-5224-a0db-855b1b235d81
+	fromColumn: mart_cpu_share.snapshot_date
+	toColumn: dim_date.Date
+
+relationship 233e9fcf-909e-5a24-9e19-55810f483f8d
+	fromColumn: mart_segment_prices.snapshot_date
+	toColumn: dim_date.Date
+
+relationship 40d0a131-37b2-5677-87c5-720046c99455
+	fromColumn: mart_price_movers.snapshot_date
+	toColumn: dim_date.Date
+
+relationship b4cfff9c-8e1c-50df-9601-5a737e84fa05
+	fromColumn: mart_prices_latam.snapshot_date
+	toColumn: dim_date.Date

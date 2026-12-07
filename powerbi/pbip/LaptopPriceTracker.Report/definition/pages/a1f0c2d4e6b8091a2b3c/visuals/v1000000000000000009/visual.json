@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "v1000000000000000009",
+  "position": {
+    "x": 20,
+    "y": 476,
+    "z": 8,
+    "height": 228,
+    "width": 1240,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "brand"
+                }
+              },
+              "queryRef": "mart_prices_latam.brand",
+              "nativeQueryRef": "brand",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "listings"
+                }
+              },
+              "queryRef": "mart_prices_latam.listings",
+              "nativeQueryRef": "listings"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_usd"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_usd",
+              "nativeQueryRef": "avg_price_usd"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_mxn"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_mxn",
+              "nativeQueryRef": "avg_price_mxn"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_cop"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_cop",
+              "nativeQueryRef": "avg_price_cop"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_brl"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_brl",
+              "nativeQueryRef": "avg_price_brl"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_ars"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_ars",
+              "nativeQueryRef": "avg_price_ars"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_clp"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_clp",
+              "nativeQueryRef": "avg_price_clp"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_prices_latam"
+                    }
+                  },
+                  "Property": "avg_price_pen"
+                }
+              },
+              "queryRef": "mart_prices_latam.avg_price_pen",
+              "nativeQueryRef": "avg_price_pen"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average price by brand in LATAM currencies'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#222222'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

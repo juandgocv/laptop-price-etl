@@ -1,10 +1,11 @@
 # Power BI guide
 
-Two ways to connect Power BI Desktop to the marts. Menu paths are written for the English interface.
+Three ways to use Power BI Desktop with the marts. Menu paths are written for the English interface.
 
 Files in this folder:
 
-- `measures.dax`: the seven DAX measures used by the report.
+- `measures.dax`: the DAX measures used by the report (also defined inside the PBIP).
+- `pbip/`: a ready-made Power BI Project with the data model and a 2-page report (option C).
 - `powerquery_web.m`: Power Query (M) for option B.
 - `laptop_prices.pbids`: Power BI data source file for option A (PostgreSQL on localhost, database `laptop_prices`).
 
@@ -43,6 +44,17 @@ Scripted way (all tables with typed columns):
 
 The CSVs only exist after the first successful scheduled run (or after you trigger the workflow with **Actions > ETL > Run workflow**).
 
+## Option C: open the PBIP project
+
+Use this to get the finished 2-page report (model, measures and visuals) without building anything by hand. It reads the CSVs from GitHub, like option B.
+
+1. In Power BI Desktop go to **File > Open report > Browse this device** and select `powerbi/pbip/LaptopPriceTracker.pbip`.
+2. If Power BI says the project format is not enabled, go to **File > Options and settings > Options > Preview features**, tick **Power BI Project (.pbip) save option** and **Store reports using enhanced metadata format (PBIR)**, then restart Power BI Desktop and open the file again.
+3. Select **Home > Refresh**. If asked about the data source, choose **Anonymous** and set the privacy level to **Public**.
+4. Optional: **File > Save As** and save a `.pbix` copy to share the report as a single file.
+
+The project contains the seven mart tables, a `dim_date` calculated table related to every `snapshot_date`, a `_Measures` table, and two pages: **Overview** and **Price Movements**. The data source URL lives in the `BaseUrl` parameter (**Home > Transform data > Manage parameters**). The price movers table stays empty until a second snapshot exists.
+
 ## Model
 
 Relationships (**Model view**, drag to create):
@@ -64,7 +76,7 @@ Then add the measures from `measures.dax` (**Home > New measure**, paste one at 
 
 Page 1, **Market overview**
 
-- Cards: `Listings Count`, `Avg Price USD`, `WoW Price Change %`, `Intel Share %`, `AMD Share %`, `Gaming Share %`.
+- Cards: `Listings`, `Avg Price USD`, `WoW Price Change %`, `Intel Share %`, `AMD Share %`, `Gaming Share %`.
 - Line chart: `Price Index` by `snapshot_date`, with `segment` as legend (Gaming vs Non-Gaming).
 - Stacked 100% column chart: `mart_cpu_share` listings by `snapshot_date`, legend `cpu_vendor`.
 - Donut or bar chart: `mart_brand_share[share_of_listings]` by `brand`.

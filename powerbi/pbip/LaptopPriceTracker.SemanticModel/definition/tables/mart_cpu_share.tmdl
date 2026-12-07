@@ -1,0 +1,83 @@
+table mart_cpu_share
+	lineageTag: da2c7b53-77fb-5add-b728-b068ebcbe264
+
+	column snapshot_segment_cpu_key
+		dataType: string
+		lineageTag: ec0d9c2f-64bd-5f88-9f5b-b60d27500367
+		summarizeBy: none
+		sourceColumn: snapshot_segment_cpu_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 47e596b1-2150-5df1-9310-1a2935d0418d
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 38cad955-0b0c-5068-a619-3125881e8fd1
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpu_vendor
+		dataType: string
+		lineageTag: 6c82fb01-c9ac-5b6d-8faf-bad36970952a
+		summarizeBy: none
+		sourceColumn: cpu_vendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b29845c-85b0-556c-a75e-01e1650d2747
+		summarizeBy: sum
+		sourceColumn: listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_within_segment
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 144aa2a7-1629-53c9-8464-f554e83ad936
+		summarizeBy: average
+		sourceColumn: share_within_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_of_snapshot
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b0f9e251-69e9-505f-acdf-2226c520fcf2
+		summarizeBy: average
+		sourceColumn: share_of_snapshot
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ee1bee67-6cba-53a0-adac-582a9084e9d0
+		summarizeBy: average
+		sourceColumn: avg_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_cpu_share = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "mart_cpu_share.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_segment_cpu_key", type text}, {"snapshot_date", type date}, {"segment", type text}, {"cpu_vendor", type text}, {"listings", Int64.Type}, {"share_within_segment", type number}, {"share_of_snapshot", type number}, {"avg_price_usd", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

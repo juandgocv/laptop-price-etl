@@ -1,0 +1,19 @@
+table dim_date
+	dataCategory: Time
+	lineageTag: 62ce97f8-f218-59a0-ab5a-e367c76d9a15
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 358044ad-79fd-5a7c-9e6d-8dd447dee325
+		summarizeBy: none
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = calculated
+		mode: import
+		source = CALENDAR ( MIN ( fct_price_snapshot[snapshot_date] ), MAX ( fct_price_snapshot[snapshot_date] ) )
+
+	annotation PBI_Id = dim_date_calendar

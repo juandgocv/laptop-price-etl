@@ -154,6 +154,9 @@ laptop-price-etl/
 │   └── marts/                  # exported marts for Power BI
 ├── reports/                    # dq_YYYY-MM-DD.json data quality reports
 ├── powerbi/                    # guide, measures.dax, powerquery_web.m, .pbids
+│   └── pbip/                   # Power BI Project: LaptopPriceTracker.pbip, SemanticModel (TMDL), Report (PBIR)
+├── docs/data_preview.png       # chart preview generated from data/marts
+├── scripts/                    # validate_pbip.py (PBIP checks), make_preview.py (docs image)
 ├── sql/init.sql                # schemas raw, staging, analytics
 ├── tests/                      # pytest suite and HTML/JSON fixtures
 ├── docker-compose.yml
@@ -228,7 +231,13 @@ Two layers, so problems are caught early and again after modeling.
 
 ## Power BI
 
-The marts are available in two ways: straight from the local PostgreSQL database, or as CSV files read from this repository with **Get Data > Web**. The step-by-step guide, the DAX measures (`Avg Price USD`, `WoW Price Change %`, `Intel Share %`, `AMD Share %`, `Gaming Share %`, `Listings Count`, `Price Index`), the Power Query script and a suggested two-page layout are in [`powerbi/README_powerbi.md`](powerbi/README_powerbi.md).
+The marts are available in two ways: straight from the local PostgreSQL database, or as CSV files read from this repository with **Get Data > Web**. The step-by-step guide, the DAX measures (`Avg Price USD`, `WoW Price Change %`, `Intel Share %`, `AMD Share %`, `Gaming Share %`, `Listings`, `Price Index`, `Avg Price Change %`, `Price Drops`), the Power Query script and a suggested two-page layout are in [`powerbi/README_powerbi.md`](powerbi/README_powerbi.md).
+
+The repository also ships a Power BI Project (`powerbi/pbip/LaptopPriceTracker.pbip`, TMDL and PBIR format) with the model, measures and a finished 2-page report (Overview and Price Movements). Open it in Power BI Desktop and select Refresh; see option C in the guide.
+
+![Data preview](docs/data_preview.png)
+
+Report screenshot: coming soon.
 
 ## Design decisions
 

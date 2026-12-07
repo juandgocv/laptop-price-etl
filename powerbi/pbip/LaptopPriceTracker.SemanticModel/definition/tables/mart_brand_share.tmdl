@@ -1,0 +1,93 @@
+table mart_brand_share
+	lineageTag: 98d64f23-1883-587f-a8f0-8ccfa1a67f6c
+
+	column snapshot_brand_key
+		dataType: string
+		lineageTag: 060c3062-3ae7-5680-90d8-506d48f17438
+		summarizeBy: none
+		sourceColumn: snapshot_brand_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 5eae6925-6aef-5cf0-bc38-c4a9c4c1b205
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 975a7999-8da0-5349-804b-3a2fa58c2fbd
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column listings
+		dataType: int64
+		formatString: 0
+		lineageTag: b074c941-aade-58ce-ba1c-3792e09f70e6
+		summarizeBy: sum
+		sourceColumn: listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_of_listings
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 2f25192d-c5b8-5aae-bc02-2ccae78db8cc
+		summarizeBy: average
+		sourceColumn: share_of_listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 412e521a-1391-5843-aa9f-155d27a2a239
+		summarizeBy: average
+		sourceColumn: avg_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6131108c-c875-5e04-8362-73283b1bcc2a
+		summarizeBy: average
+		sourceColumn: median_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 160dee77-e834-5075-a58e-81236acdad61
+		summarizeBy: average
+		sourceColumn: min_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0d2f49c8-7260-5ffe-91d0-0275c9302505
+		summarizeBy: average
+		sourceColumn: max_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_brand_share = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "mart_brand_share.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_brand_key", type text}, {"snapshot_date", type date}, {"brand", type text}, {"listings", Int64.Type}, {"share_of_listings", type number}, {"avg_price_usd", type number}, {"median_price_usd", type number}, {"min_price_usd", type number}, {"max_price_usd", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

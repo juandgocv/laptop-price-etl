@@ -1,0 +1,170 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "v2000000000000000005",
+  "position": {
+    "x": 20,
+    "y": 478,
+    "z": 4,
+    "height": 226,
+    "width": 1240,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "title"
+                }
+              },
+              "queryRef": "mart_price_movers.title",
+              "nativeQueryRef": "title",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "brand"
+                }
+              },
+              "queryRef": "mart_price_movers.brand",
+              "nativeQueryRef": "brand"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "mart_price_movers.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "direction"
+                }
+              },
+              "queryRef": "mart_price_movers.direction",
+              "nativeQueryRef": "direction"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "prev_price_usd"
+                }
+              },
+              "queryRef": "mart_price_movers.prev_price_usd",
+              "nativeQueryRef": "prev_price_usd"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "price_usd"
+                }
+              },
+              "queryRef": "mart_price_movers.price_usd",
+              "nativeQueryRef": "price_usd"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "price_change_pct"
+                }
+              },
+              "queryRef": "mart_price_movers.price_change_pct",
+              "nativeQueryRef": "price_change_pct"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "mart_price_movers"
+                    }
+                  },
+                  "Property": "rank_in_direction"
+                }
+              },
+              "queryRef": "mart_price_movers.rank_in_direction",
+              "nativeQueryRef": "rank_in_direction"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Price movers (appears once a second snapshot exists)'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#222222'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

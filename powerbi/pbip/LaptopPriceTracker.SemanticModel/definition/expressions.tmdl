@@ -1,0 +1,5 @@
+expression BaseUrl = "https://raw.githubusercontent.com/juandgocv/laptop-price-etl/main/data/marts" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 8b18748a-140b-5684-a409-90170d54aad3
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text

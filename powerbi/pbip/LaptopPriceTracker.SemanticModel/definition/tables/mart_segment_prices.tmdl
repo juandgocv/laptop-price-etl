@@ -1,0 +1,84 @@
+table mart_segment_prices
+	lineageTag: 7b736192-9312-53b8-975a-04946307693e
+
+	column snapshot_segment_key
+		dataType: string
+		lineageTag: d8354507-d17a-5fbf-9dfa-758729746fc6
+		summarizeBy: none
+		sourceColumn: snapshot_segment_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 705a2b8b-6b76-52dd-81df-72b87b292fd2
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 1ec2628f-4462-5c02-a8e6-22ec7c7fe15f
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 830d744b-a0e7-599d-a5e9-e9f7629cfe4f
+		summarizeBy: sum
+		sourceColumn: listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b04fce6c-5128-5eb2-810d-c38ff6a4893f
+		summarizeBy: average
+		sourceColumn: avg_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a77bccbe-d76a-54a8-811c-9b62a1e6633f
+		summarizeBy: average
+		sourceColumn: median_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 57778e24-524e-59d4-a210-019083d70ebf
+		summarizeBy: average
+		sourceColumn: min_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ed068231-5399-55bc-9b90-1f47582feb03
+		summarizeBy: average
+		sourceColumn: max_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_segment_prices = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "mart_segment_prices.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_segment_key", type text}, {"snapshot_date", type date}, {"segment", type text}, {"listings", Int64.Type}, {"avg_price_usd", type number}, {"median_price_usd", type number}, {"min_price_usd", type number}, {"max_price_usd", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

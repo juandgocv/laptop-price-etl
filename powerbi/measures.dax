@@ -1,15 +1,55 @@
 // Measures for the LATAM Laptop Price Tracker report.
-// Create them in a dedicated table (Home > Enter data, name it "_Measures") or on fct_price_snapshot.
+// They are already defined in powerbi/pbip (table _Measures). Use this file to recreate them in a
+// .pbix built with option A or B: create a table named _Measures (Home > Enter data) and paste one at a time.
 // Table names match the marts exported by the pipeline (dim_product, fct_price_snapshot, mart_*).
+// dim_date is a calculated table related to every snapshot_date column (see README_powerbi.md).
+// price_change_pct is stored in percentage points in the marts, hence the division by 100.
 
-Listings Count =
-COUNTROWS ( fct_price_snapshot )
+// Format: #,0 | Folder: KPIs
+Listings =
+    COUNTROWS ( fct_price_snapshot )
 
+// Format: $#,0.00 | Folder: KPIs
 Avg Price USD =
-AVERAGE ( fct_price_snapshot[price_usd] )
+    AVERAGE ( fct_price_snapshot[price_usd] )
 
-// Change of the average price versus the latest snapshot that is at least 7 days older.
-// Returns BLANK until the history is long enough.
+// Format: 0.0% | Folder: KPIs
+Intel Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "Intel" ),
+    SUM ( mart_cpu_share[listings] )
+)
+
+// Format: 0.0% | Folder: KPIs
+AMD Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "AMD" ),
+    SUM ( mart_cpu_share[listings] )
+)
+
+// Format: 0.0% | Folder: KPIs
+Gaming Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_segment_prices[listings] ), mart_segment_prices[segment] = "Gaming" ),
+    SUM ( mart_segment_prices[listings] )
+)
+
+// Format: 0.00% | Folder: Price movements
+Avg Price Change % =
+    AVERAGE ( fct_price_snapshot[price_change_pct] ) / 100
+
+// Format: #,0 | Folder: Price movements
+Price Drops =
+COALESCE (
+    CALCULATE ( COUNTROWS ( mart_price_movers ), mart_price_movers[direction] = "drop" ),
+    0
+)
+
+// Format: yyyy-mm-dd | Folder: KPIs
+Latest Snapshot Date =
+    MAX ( fct_price_snapshot[snapshot_date] )
+
+// Format: 0.00% | Folder: Price movements
 WoW Price Change % =
 VAR CurrentDate = MAX ( fct_price_snapshot[snapshot_date] )
 VAR PriorDate =
@@ -27,26 +67,7 @@ VAR PriorAvg =
 RETURN
     IF ( ISBLANK ( PriorDate ), BLANK (), DIVIDE ( CurrentAvg - PriorAvg, PriorAvg ) )
 
-Intel Share % =
-DIVIDE (
-    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "Intel" ),
-    SUM ( mart_cpu_share[listings] )
-)
-
-AMD Share % =
-DIVIDE (
-    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "AMD" ),
-    SUM ( mart_cpu_share[listings] )
-)
-
-Gaming Share % =
-DIVIDE (
-    CALCULATE ( SUM ( mart_segment_prices[listings] ), mart_segment_prices[segment] = "Gaming" ),
-    SUM ( mart_segment_prices[listings] )
-)
-
-// Average price indexed to 100 at the first snapshot in the data.
-// Note: it follows the average of what is listed, so a change in product mix also moves it.
+// Format: 0.0 | Folder: Price movements
 Price Index =
 VAR BaseDate =
     CALCULATE ( MIN ( fct_price_snapshot[snapshot_date] ), ALL ( fct_price_snapshot[snapshot_date] ) )
@@ -58,3 +79,18 @@ VAR BaseAvg =
     )
 RETURN
     DIVIDE ( [Avg Price USD], BaseAvg ) * 100
+
+// Format: #,0 | Folder: Chart helpers
+Brand Listings =
+    SUM ( mart_brand_share[listings] )
+
+// Format: #,0 | Folder: Chart helpers
+CPU Listings =
+    SUM ( mart_cpu_share[listings] )
+
+// Format: $#,0.00 | Folder: Chart helpers
+Segment Avg Price USD =
+DIVIDE (
+    SUMX ( mart_segment_prices, mart_segment_prices[listings] * mart_segment_prices[avg_price_usd] ),
+    SUM ( mart_segment_prices[listings] )
+)

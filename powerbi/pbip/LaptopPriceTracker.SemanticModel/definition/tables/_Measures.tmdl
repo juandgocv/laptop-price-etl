@@ -1,0 +1,132 @@
+table _Measures
+	lineageTag: 53fae268-712b-53ae-af61-5a7e2baf1dd4
+
+	measure 'Listings' = COUNTROWS ( fct_price_snapshot )
+		formatString: #,0
+		displayFolder: KPIs
+		lineageTag: 4d890975-e27b-5416-ab4e-2b517f444f8b
+
+	measure 'Avg Price USD' = AVERAGE ( fct_price_snapshot[price_usd] )
+		formatString: $#,0.00
+		displayFolder: KPIs
+		lineageTag: d66ba852-bef3-5916-b4d9-de1125013435
+
+	measure 'Intel Share %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "Intel" ),
+			    SUM ( mart_cpu_share[listings] )
+			)
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: e00f2c83-db04-58c7-a594-4a2af87ee772
+
+	measure 'AMD Share %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "AMD" ),
+			    SUM ( mart_cpu_share[listings] )
+			)
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: 6768f082-1ec6-5523-94f3-e964a24fb1fe
+
+	measure 'Gaming Share %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( mart_segment_prices[listings] ), mart_segment_prices[segment] = "Gaming" ),
+			    SUM ( mart_segment_prices[listings] )
+			)
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: bd4419cc-19e4-5284-ba9f-aae7f070e8a7
+
+	measure 'Avg Price Change %' = AVERAGE ( fct_price_snapshot[price_change_pct] ) / 100
+		formatString: 0.00%
+		displayFolder: Price movements
+		lineageTag: 020f45ce-f27c-5735-8ed9-789287b7341e
+
+	measure 'Price Drops' =
+			COALESCE (
+			    CALCULATE ( COUNTROWS ( mart_price_movers ), mart_price_movers[direction] = "drop" ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: Price movements
+		lineageTag: 8c57d7e5-6fe2-5bf7-b4b4-41ed5e2874f7
+
+	measure 'Latest Snapshot Date' = MAX ( fct_price_snapshot[snapshot_date] )
+		formatString: yyyy-mm-dd
+		displayFolder: KPIs
+		lineageTag: 5f6a2fa4-3a38-5136-aa5d-72b45188671c
+
+	measure 'WoW Price Change %' =
+			VAR CurrentDate = MAX ( fct_price_snapshot[snapshot_date] )
+			VAR PriorDate =
+			    CALCULATE (
+			        MAX ( fct_price_snapshot[snapshot_date] ),
+			        FILTER (
+			            ALL ( fct_price_snapshot[snapshot_date] ),
+			            fct_price_snapshot[snapshot_date] <= CurrentDate - 7
+			        )
+			    )
+			VAR CurrentAvg =
+			    CALCULATE ( [Avg Price USD], fct_price_snapshot[snapshot_date] = CurrentDate )
+			VAR PriorAvg =
+			    CALCULATE ( [Avg Price USD], fct_price_snapshot[snapshot_date] = PriorDate )
+			RETURN
+			    IF ( ISBLANK ( PriorDate ), BLANK (), DIVIDE ( CurrentAvg - PriorAvg, PriorAvg ) )
+		formatString: 0.00%
+		displayFolder: Price movements
+		lineageTag: 987f87f8-9461-59f9-9e8d-c3133da1a937
+
+	measure 'Price Index' =
+			VAR BaseDate =
+			    CALCULATE ( MIN ( fct_price_snapshot[snapshot_date] ), ALL ( fct_price_snapshot[snapshot_date] ) )
+			VAR BaseAvg =
+			    CALCULATE (
+			        [Avg Price USD],
+			        ALL ( fct_price_snapshot[snapshot_date] ),
+			        fct_price_snapshot[snapshot_date] = BaseDate
+			    )
+			RETURN
+			    DIVIDE ( [Avg Price USD], BaseAvg ) * 100
+		formatString: 0.0
+		displayFolder: Price movements
+		lineageTag: 00e6cf54-c032-5d4a-8645-d7bb872bb926
+
+	measure 'Brand Listings' = SUM ( mart_brand_share[listings] )
+		formatString: #,0
+		displayFolder: Chart helpers
+		lineageTag: 7fc52ceb-c647-5fba-870b-7fc002756ee0
+
+	measure 'CPU Listings' = SUM ( mart_cpu_share[listings] )
+		formatString: #,0
+		displayFolder: Chart helpers
+		lineageTag: e821b062-c587-5dcb-9699-9bae3c3b09e9
+
+	measure 'Segment Avg Price USD' =
+			DIVIDE (
+			    SUMX ( mart_segment_prices, mart_segment_prices[listings] * mart_segment_prices[avg_price_usd] ),
+			    SUM ( mart_segment_prices[listings] )
+			)
+		formatString: $#,0.00
+		displayFolder: Chart helpers
+		lineageTag: 4e9f4169-5709-50e0-8ade-3db9cf7d4e2b
+
+	column Value
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67556a9d-12df-5bcf-afd6-5327d403522e
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [Value = Int64.Type], {})
+				in
+					Source
+
+	annotation PBI_ResultType = Table

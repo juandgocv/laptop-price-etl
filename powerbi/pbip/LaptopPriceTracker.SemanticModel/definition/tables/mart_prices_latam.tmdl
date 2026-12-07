@@ -1,0 +1,103 @@
+table mart_prices_latam
+	lineageTag: d1c68279-b29d-5865-9112-bdf62f22a9c3
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 53162030-e96e-52b0-97bc-568ecb71e20f
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: ed8e8dc7-1084-5d89-a305-d6f4ab3a52a6
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column listings
+		dataType: int64
+		formatString: 0
+		lineageTag: 2229e9b9-ec38-5cf6-9629-bbc4bd3366b0
+		summarizeBy: sum
+		sourceColumn: listings
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1641f257-25d5-57dd-9050-529c5789dc9a
+		summarizeBy: average
+		sourceColumn: avg_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_mxn
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 57d0240f-5c5d-51b7-9f62-5c06cdee2b87
+		summarizeBy: average
+		sourceColumn: avg_price_mxn
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_cop
+		dataType: double
+		formatString: #,0
+		lineageTag: db41eda1-7b9b-517a-84be-593f7117a119
+		summarizeBy: average
+		sourceColumn: avg_price_cop
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_brl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 69ea0e78-2985-5a0b-affe-4a7d1a9c01dc
+		summarizeBy: average
+		sourceColumn: avg_price_brl
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_ars
+		dataType: double
+		formatString: #,0
+		lineageTag: 2326fc98-53fe-5b87-82f6-6a9f0cce8567
+		summarizeBy: average
+		sourceColumn: avg_price_ars
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_clp
+		dataType: double
+		formatString: #,0
+		lineageTag: 99037e82-2e81-5bde-9ad3-e73590829891
+		summarizeBy: average
+		sourceColumn: avg_price_clp
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_price_pen
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b644a0b2-cb09-5a36-8aa7-f814ae7184b8
+		summarizeBy: average
+		sourceColumn: avg_price_pen
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_prices_latam = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "mart_prices_latam.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_date", type date}, {"brand", type text}, {"listings", Int64.Type}, {"avg_price_usd", type number}, {"avg_price_mxn", type number}, {"avg_price_cop", type number}, {"avg_price_brl", type number}, {"avg_price_ars", type number}, {"avg_price_clp", type number}, {"avg_price_pen", type number}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

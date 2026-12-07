@@ -1,0 +1,166 @@
+table dim_product
+	lineageTag: aa44d165-d5fc-5bca-a78c-e9f83c2f7bc1
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 51b8caad-ca87-5832-8b15-e5b41ba5dec4
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 174b9075-e38f-5933-8506-1a7cbb850f3b
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: d9bde7ea-e238-580d-995a-907f2493334d
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpu_vendor
+		dataType: string
+		lineageTag: 214d776f-e053-5918-b211-64ca46151370
+		summarizeBy: none
+		sourceColumn: cpu_vendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpu_model
+		dataType: string
+		lineageTag: 76d32b4c-e3d5-5ab2-b667-e766fb330d27
+		summarizeBy: none
+		sourceColumn: cpu_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column ram_gb
+		dataType: int64
+		formatString: 0
+		lineageTag: fae1437b-5efb-515f-b746-dccd7bb22ad3
+		summarizeBy: none
+		sourceColumn: ram_gb
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_gb
+		dataType: int64
+		formatString: 0
+		lineageTag: afdddcb6-5fc8-5bb4-966c-f143d6b53633
+		summarizeBy: none
+		sourceColumn: storage_gb
+
+		annotation SummarizationSetBy = Automatic
+
+	column storage_type
+		dataType: string
+		lineageTag: f0821c86-77fd-5073-aff0-e00115165644
+		summarizeBy: none
+		sourceColumn: storage_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column screen_in
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a65779e1-316b-5ace-80cb-65e981531af2
+		summarizeBy: average
+		sourceColumn: screen_in
+
+		annotation SummarizationSetBy = Automatic
+
+	column os_family
+		dataType: string
+		lineageTag: 65a51ab7-da75-5d3d-98c3-198f17094518
+		summarizeBy: none
+		sourceColumn: os_family
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: b171c339-0117-525b-8490-8abeaa1aebaa
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: 543a6594-2242-56d4-83f2-369f64b13747
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 9616797a-40ec-58e6-9c46-cca3cd44e63f
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column latest_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 73399b1d-faf0-5045-9f7e-2d24e9f8d0c4
+		summarizeBy: average
+		sourceColumn: latest_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f6f92197-a11f-59a4-8391-958224e054da
+		summarizeBy: none
+		sourceColumn: first_seen_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_seen_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7efe471a-370b-5d3e-a847-cb5b54775b5f
+		summarizeBy: none
+		sourceColumn: last_seen_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshots_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f0d3d79-d7af-505d-9088-78c0a82d093b
+		summarizeBy: sum
+		sourceColumn: snapshots_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active
+		dataType: boolean
+		lineageTag: 97b01b9c-0c8c-597a-8aff-350652ae38ed
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "dim_product.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"product_id", Int64.Type}, {"title", type text}, {"brand", type text}, {"cpu_vendor", type text}, {"cpu_model", type text}, {"ram_gb", Int64.Type}, {"storage_gb", Int64.Type}, {"storage_type", type text}, {"screen_in", type number}, {"os_family", type text}, {"segment", type text}, {"description", type text}, {"url", type text}, {"latest_price_usd", type number}, {"first_seen_date", type date}, {"last_seen_date", type date}, {"snapshots_count", Int64.Type}, {"is_active", type logical}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table

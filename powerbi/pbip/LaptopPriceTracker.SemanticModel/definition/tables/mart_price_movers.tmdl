@@ -1,0 +1,126 @@
+table mart_price_movers
+	lineageTag: 5f561d5d-2143-502d-8ba1-97798da0aa00
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 8547fc8d-d469-5444-b1a4-85a382e2854d
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5636878f-f30a-518b-a4c7-633c21aef41d
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: d603e772-98b7-518b-98a8-d8e3c8559add
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 683cb163-6b6a-5e1f-ae26-6e38a475f618
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 53c26089-edc5-5ba8-b7f5-fa815c056331
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpu_vendor
+		dataType: string
+		lineageTag: b92ff8d9-9b80-5210-9bda-def21cae6216
+		summarizeBy: none
+		sourceColumn: cpu_vendor
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 8e7a5be2-6409-5131-9a4c-80510eda07de
+		summarizeBy: none
+		sourceColumn: prev_snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column prev_price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 163243a5-448e-5828-a673-8302db589504
+		summarizeBy: average
+		sourceColumn: prev_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 18285f42-92c8-5259-bdc2-2504332b9988
+		summarizeBy: average
+		sourceColumn: price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_change_usd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e513f0b1-8aa1-5fbe-b13b-77a6f750ae5c
+		summarizeBy: average
+		sourceColumn: price_change_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_change_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 871c7bd0-7d8c-5ef7-8138-aabb6cea72d4
+		summarizeBy: average
+		sourceColumn: price_change_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 2beb348e-29e8-5c0b-81cc-00b31f555172
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank_in_direction
+		dataType: int64
+		formatString: 0
+		lineageTag: 24b32c39-f54c-518f-bee5-72dea7235b3a
+		summarizeBy: none
+		sourceColumn: rank_in_direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition mart_price_movers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(Web.Contents(BaseUrl, [RelativePath = "mart_price_movers.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_date", type date}, {"product_id", Int64.Type}, {"title", type text}, {"brand", type text}, {"segment", type text}, {"cpu_vendor", type text}, {"prev_snapshot_date", type date}, {"prev_price_usd", type number}, {"price_usd", type number}, {"price_change_usd", type number}, {"price_change_pct", type number}, {"direction", type text}, {"rank_in_direction", Int64.Type}}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
