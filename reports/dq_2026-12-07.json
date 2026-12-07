@@ -1,0 +1,54 @@
+{
+  "snapshot_date": "2026-12-07",
+  "generated_at_utc": "2026-12-07T16:43:38+00:00",
+  "listing_rows": 117,
+  "fx_rows": 6,
+  "passed": true,
+  "checks": [
+    {
+      "check": "listings_not_empty",
+      "passed": true,
+      "detail": "117 rows"
+    },
+    {
+      "check": "listings_min_rows",
+      "passed": true,
+      "detail": "117 rows, minimum 50"
+    },
+    {
+      "check": "required_columns_present",
+      "passed": true,
+      "detail": "missing: none"
+    },
+    {
+      "check": "required_columns_not_null",
+      "passed": true,
+      "detail": "null or blank counts: none"
+    },
+    {
+      "check": "unique_snapshot_product",
+      "passed": true,
+      "detail": "0 rows share a (snapshot_date, product_id)"
+    },
+    {
+      "check": "price_parses_and_in_range",
+      "passed": true,
+      "detail": "0 prices outside (0, 10000) or unparseable"
+    },
+    {
+      "check": "snapshot_date_matches_run",
+      "passed": true,
+      "detail": "found ['2026-12-07'], expected 2026-12-07"
+    },
+    {
+      "check": "fx_all_currencies_present",
+      "passed": true,
+      "detail": "missing: none"
+    },
+    {
+      "check": "fx_rates_positive",
+      "passed": true,
+      "detail": "0 missing or non positive rates"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+snapshot_segment_cpu_key,snapshot_date,segment,cpu_vendor,listings,share_within_segment,share_of_snapshot,avg_price_usd
+2026-12-07-Gaming-AMD,2026-12-07,Gaming,AMD,2,0.0714,0.0171,1769.0
+2026-12-07-Gaming-Intel,2026-12-07,Gaming,Intel,26,0.9286,0.2222,1164.38
+2026-12-07-Non-Gaming-AMD,2026-12-07,Non-Gaming,AMD,2,0.0225,0.0171,405.44
+2026-12-07-Non-Gaming-Intel,2026-12-07,Non-Gaming,Intel,86,0.9663,0.735,819.96
+2026-12-07-Non-Gaming-Other,2026-12-07,Non-Gaming,Other,1,0.0112,0.0085,1260.13
