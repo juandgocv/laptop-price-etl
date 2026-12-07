@@ -4,6 +4,13 @@ on:
   schedule:
     - cron: "17 12 * * *" # daily at 12:17 UTC
   workflow_dispatch:
+  # Re-run the pipeline when pipeline code changes (bot data commits do not match these paths).
+  push:
+    branches: [main]
+    paths:
+      - "etl/**"
+      - "dbt/**"
+      - ".github/workflows/etl.yml"
 
 # One run at a time: two runs would race when pushing the data commit.
 concurrency:
