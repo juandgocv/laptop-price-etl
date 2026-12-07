@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw landing tables written by the Python loader (python -m etl load / backfill).
+    schema: raw
+    loaded_at_field: scraped_at_utc
+    freshness:
+      warn_after: { count: 36, period: hour }
+      error_after: { count: 7, period: day }
+    tables:
+      - name: laptop_listings
+        description: One row per product card scraped on a given snapshot date. Values are untouched strings.
+        columns:
+          - name: snapshot_date
+            description: Date of the scrape run (UTC).
+          - name: product_id
+            description: Numeric product id taken from the product URL.
+      - name: fx_rates
+        description: USD based daily FX rates for the LATAM currencies tracked.
+        loaded_at_field: fetched_at_utc

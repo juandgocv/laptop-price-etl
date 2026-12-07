@@ -1,0 +1,245 @@
+version: 2
+
+models:
+  - name: dim_product
+    description: One row per product with the latest known attributes and its lifecycle (first and last seen).
+    columns:
+      - name: product_id
+        description: Product id from the source site.
+        data_tests: [unique, not_null]
+      - name: title
+        description: Full product name.
+      - name: brand
+        description: Normalized brand (OEM).
+        data_tests: [not_null]
+      - name: cpu_vendor
+        description: Intel, AMD or Other.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Intel', 'AMD', 'Other']
+      - name: cpu_model
+        description: CPU model found in the description.
+      - name: ram_gb
+        description: RAM in GB.
+      - name: storage_gb
+        description: Primary storage in GB.
+      - name: storage_type
+        description: SSD, HDD, Hybrid, eMMC or Unknown.
+      - name: screen_in
+        description: Screen diagonal in inches.
+      - name: os_family
+        description: Operating system family.
+      - name: segment
+        description: Gaming or Non-Gaming.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Gaming', 'Non-Gaming']
+      - name: description
+        description: Raw spec line from the latest listing.
+      - name: url
+        description: Product page URL.
+      - name: latest_price_usd
+        description: Price in USD at the last snapshot where the product was listed.
+      - name: first_seen_date
+        description: First snapshot date in which the product appeared.
+      - name: last_seen_date
+        description: Last snapshot date in which the product appeared.
+      - name: snapshots_count
+        description: Number of snapshots in which the product appeared.
+      - name: is_active
+        description: True when the product was listed in the most recent snapshot.
+
+  - name: fct_price_snapshot
+    description: >
+      Grain is product x snapshot_date. Holds prices in USD and LATAM currencies plus the absolute
+      and percentage change versus the previous snapshot of the same product.
+    columns:
+      - name: snapshot_product_key
+        description: Surrogate key, snapshot_date and product_id joined by a dash.
+        data_tests: [unique, not_null]
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+        data_tests: [not_null]
+      - name: product_id
+        description: Product id, joins to dim_product.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: brand
+        description: Normalized brand (OEM).
+      - name: segment
+        description: Gaming or Non-Gaming.
+      - name: cpu_vendor
+        description: Intel, AMD or Other.
+      - name: price_usd
+        description: Listed price in USD.
+        data_tests: [not_null]
+      - name: price_mxn
+        description: Price in Mexican pesos.
+      - name: price_cop
+        description: Price in Colombian pesos.
+      - name: price_brl
+        description: Price in Brazilian reais.
+      - name: price_ars
+        description: Price in Argentine pesos.
+      - name: price_clp
+        description: Price in Chilean pesos.
+      - name: price_pen
+        description: Price in Peruvian soles.
+      - name: review_count
+        description: Number of reviews shown on the card.
+      - name: rating
+        description: Star rating from the card.
+      - name: prev_snapshot_date
+        description: Previous snapshot date in which this product was listed. Null on first appearance.
+      - name: prev_price_usd
+        description: Price in USD at the previous snapshot.
+      - name: price_change_usd
+        description: Absolute change in USD versus the previous snapshot.
+      - name: price_change_pct
+        description: Percentage change versus the previous snapshot (5.25 means plus 5.25 percent).
+
+  - name: mart_brand_share
+    description: Per snapshot date and brand, the number of listings, share of listings and price statistics.
+    columns:
+      - name: snapshot_brand_key
+        description: Surrogate key, snapshot_date and brand.
+        data_tests: [unique, not_null]
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+        data_tests: [not_null]
+      - name: brand
+        description: Normalized brand (OEM).
+        data_tests: [not_null]
+      - name: listings
+        description: Number of listings for the brand on that date.
+      - name: share_of_listings
+        description: Brand listings divided by all listings on that date (0 to 1).
+      - name: avg_price_usd
+        description: Average price in USD.
+      - name: median_price_usd
+        description: Median price in USD.
+      - name: min_price_usd
+        description: Lowest price in USD.
+      - name: max_price_usd
+        description: Highest price in USD.
+
+  - name: mart_cpu_share
+    description: Intel vs AMD vs Other listings by snapshot date and segment.
+    columns:
+      - name: snapshot_segment_cpu_key
+        description: Surrogate key, snapshot_date, segment and cpu_vendor.
+        data_tests: [unique, not_null]
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+        data_tests: [not_null]
+      - name: segment
+        description: Gaming or Non-Gaming.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Gaming', 'Non-Gaming']
+      - name: cpu_vendor
+        description: Intel, AMD or Other.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Intel', 'AMD', 'Other']
+      - name: listings
+        description: Number of listings.
+      - name: share_within_segment
+        description: Listings divided by all listings of the same segment and date (0 to 1).
+      - name: share_of_snapshot
+        description: Listings divided by all listings of the date (0 to 1).
+      - name: avg_price_usd
+        description: Average price in USD.
+
+  - name: mart_segment_prices
+    description: Gaming vs Non-Gaming average, median, minimum and maximum price per snapshot date.
+    columns:
+      - name: snapshot_segment_key
+        description: Surrogate key, snapshot_date and segment.
+        data_tests: [unique, not_null]
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+      - name: segment
+        description: Gaming or Non-Gaming.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Gaming', 'Non-Gaming']
+      - name: listings
+        description: Number of listings.
+      - name: avg_price_usd
+        description: Average price in USD.
+      - name: median_price_usd
+        description: Median price in USD.
+      - name: min_price_usd
+        description: Lowest price in USD.
+      - name: max_price_usd
+        description: Highest price in USD.
+
+  - name: mart_price_movers
+    description: Latest snapshot only. Products whose price moved versus their previous snapshot.
+    columns:
+      - name: snapshot_date
+        description: Latest snapshot date.
+      - name: product_id
+        description: Product id.
+        data_tests: [not_null, unique]
+      - name: title
+        description: Full product name.
+      - name: brand
+        description: Normalized brand (OEM).
+      - name: segment
+        description: Gaming or Non-Gaming.
+      - name: cpu_vendor
+        description: Intel, AMD or Other.
+      - name: prev_snapshot_date
+        description: Snapshot date used as the comparison base.
+      - name: prev_price_usd
+        description: Previous price in USD.
+      - name: price_usd
+        description: Current price in USD.
+      - name: price_change_usd
+        description: Absolute change in USD.
+      - name: price_change_pct
+        description: Percentage change.
+      - name: direction
+        description: drop or increase.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['drop', 'increase']
+      - name: rank_in_direction
+        description: Rank by absolute percentage change within each direction (1 is the largest move).
+
+  - name: mart_prices_latam
+    description: Latest snapshot only. Average price by brand in USD and in each LATAM currency.
+    columns:
+      - name: snapshot_date
+        description: Latest snapshot date.
+      - name: brand
+        description: Normalized brand (OEM).
+        data_tests: [not_null, unique]
+      - name: listings
+        description: Number of listings.
+      - name: avg_price_usd
+        description: Average price in USD.
+      - name: avg_price_mxn
+        description: Average price in Mexican pesos.
+      - name: avg_price_cop
+        description: Average price in Colombian pesos.
+      - name: avg_price_brl
+        description: Average price in Brazilian reais.
+      - name: avg_price_ars
+        description: Average price in Argentine pesos.
+      - name: avg_price_clp
+        description: Average price in Chilean pesos.
+      - name: avg_price_pen
+        description: Average price in Peruvian soles.

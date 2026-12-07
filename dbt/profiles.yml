@@ -1,0 +1,13 @@
+# Connection settings come from the same environment variables as the Python ETL.
+laptop_prices:
+  target: default
+  outputs:
+    default:
+      type: postgres
+      host: "{{ env_var('PGHOST', 'localhost') }}"
+      port: "{{ env_var('PGPORT', '5432') | as_number }}"
+      user: "{{ env_var('PGUSER', 'postgres') }}"
+      password: "{{ env_var('PGPASSWORD', 'postgres') }}"
+      dbname: "{{ env_var('PGDATABASE', 'laptop_prices') }}"
+      schema: analytics
+      threads: 4

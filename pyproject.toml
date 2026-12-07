@@ -1,0 +1,23 @@
+[project]
+name = "laptop-price-etl"
+version = "1.0.0"
+description = "LATAM Laptop Price Tracker: scraping, FX enrichment, PostgreSQL, dbt and Power BI"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Juan Diego Carreño Vásquez" }]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["dbt/target", "dbt/dbt_packages"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/fixtures/generate_fixtures.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

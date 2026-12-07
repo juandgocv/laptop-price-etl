@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: int_listings_enriched
+    description: >
+      Every staged listing joined to the FX rates of the same snapshot date, with the USD price
+      converted to MXN, COP, BRL, ARS, CLP and PEN (wide layout).
+    columns:
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+      - name: product_id
+        description: Numeric product id.
+      - name: price_usd
+        description: Listed price in USD.
+      - name: price_mxn
+        description: Price in Mexican pesos.
+        data_tests: [not_null]
+      - name: price_cop
+        description: Price in Colombian pesos.
+        data_tests: [not_null]
+      - name: price_brl
+        description: Price in Brazilian reais.
+        data_tests: [not_null]
+      - name: price_ars
+        description: Price in Argentine pesos.
+        data_tests: [not_null]
+      - name: price_clp
+        description: Price in Chilean pesos.
+        data_tests: [not_null]
+      - name: price_pen
+        description: Price in Peruvian soles.
+        data_tests: [not_null]

@@ -1,0 +1,60 @@
+// Measures for the LATAM Laptop Price Tracker report.
+// Create them in a dedicated table (Home > Enter data, name it "_Measures") or on fct_price_snapshot.
+// Table names match the marts exported by the pipeline (dim_product, fct_price_snapshot, mart_*).
+
+Listings Count =
+COUNTROWS ( fct_price_snapshot )
+
+Avg Price USD =
+AVERAGE ( fct_price_snapshot[price_usd] )
+
+// Change of the average price versus the latest snapshot that is at least 7 days older.
+// Returns BLANK until the history is long enough.
+WoW Price Change % =
+VAR CurrentDate = MAX ( fct_price_snapshot[snapshot_date] )
+VAR PriorDate =
+    CALCULATE (
+        MAX ( fct_price_snapshot[snapshot_date] ),
+        FILTER (
+            ALL ( fct_price_snapshot[snapshot_date] ),
+            fct_price_snapshot[snapshot_date] <= CurrentDate - 7
+        )
+    )
+VAR CurrentAvg =
+    CALCULATE ( [Avg Price USD], fct_price_snapshot[snapshot_date] = CurrentDate )
+VAR PriorAvg =
+    CALCULATE ( [Avg Price USD], fct_price_snapshot[snapshot_date] = PriorDate )
+RETURN
+    IF ( ISBLANK ( PriorDate ), BLANK (), DIVIDE ( CurrentAvg - PriorAvg, PriorAvg ) )
+
+Intel Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "Intel" ),
+    SUM ( mart_cpu_share[listings] )
+)
+
+AMD Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_cpu_share[listings] ), mart_cpu_share[cpu_vendor] = "AMD" ),
+    SUM ( mart_cpu_share[listings] )
+)
+
+Gaming Share % =
+DIVIDE (
+    CALCULATE ( SUM ( mart_segment_prices[listings] ), mart_segment_prices[segment] = "Gaming" ),
+    SUM ( mart_segment_prices[listings] )
+)
+
+// Average price indexed to 100 at the first snapshot in the data.
+// Note: it follows the average of what is listed, so a change in product mix also moves it.
+Price Index =
+VAR BaseDate =
+    CALCULATE ( MIN ( fct_price_snapshot[snapshot_date] ), ALL ( fct_price_snapshot[snapshot_date] ) )
+VAR BaseAvg =
+    CALCULATE (
+        [Avg Price USD],
+        ALL ( fct_price_snapshot[snapshot_date] ),
+        fct_price_snapshot[snapshot_date] = BaseDate
+    )
+RETURN
+    DIVIDE ( [Avg Price USD], BaseAvg ) * 100

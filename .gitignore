@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# dbt artifacts
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Power BI local files (the .pbids data source file is tracked on purpose)
+*.pbix
+*.pbit
+dbt/.user.yml

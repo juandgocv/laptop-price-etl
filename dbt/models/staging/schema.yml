@@ -1,0 +1,88 @@
+version: 2
+
+models:
+  - name: stg_laptop_listings
+    description: >
+      One row per product card per snapshot date. Casts raw strings to types and derives
+      brand, CPU vendor and model, RAM, storage, screen size, OS family and the Gaming segment.
+    columns:
+      - name: snapshot_date
+        description: Date of the scrape run (UTC).
+        data_tests: [not_null]
+      - name: scraped_at_utc
+        description: Timestamp when the page was scraped.
+      - name: source_name
+        description: Source site and section the listing came from.
+      - name: page_number
+        description: Pagination page on which the card appeared.
+      - name: product_id
+        description: Numeric product id taken from the product URL.
+        data_tests: [not_null]
+      - name: title
+        description: Full product name (from the link title attribute, not the truncated link text).
+        data_tests: [not_null]
+      - name: brand
+        description: Normalized brand (OEM), derived from the first word of the title.
+        data_tests: [not_null]
+      - name: price_usd
+        description: Listed price in USD, parsed from the raw price string.
+        data_tests: [not_null]
+      - name: description
+        description: Raw spec line shown on the card (screen, CPU, RAM, storage, OS).
+      - name: cpu_model
+        description: First CPU model found in the description (for example Core i5-7200U). Null if none.
+      - name: cpu_vendor
+        description: CPU vendor, Intel, AMD or Other.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Intel', 'AMD', 'Other']
+      - name: ram_gb
+        description: RAM in GB. Null when the description has no recognizable RAM token.
+      - name: storage_gb
+        description: Primary storage capacity in GB (TB converted at 1000 GB).
+      - name: storage_type
+        description: SSD, HDD, Hybrid (HDD with SSD cache), eMMC or Unknown.
+      - name: screen_in
+        description: Screen diagonal in inches.
+      - name: os_family
+        description: Operating system family (Windows, macOS, Linux, ChromeOS, No OS / Other).
+      - name: segment
+        description: Gaming or Non-Gaming, from GPU and gaming keywords in title and description.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Gaming', 'Non-Gaming']
+      - name: rating
+        description: Star rating (0 to 5) from the card.
+      - name: review_count
+        description: Number of reviews shown on the card (0 when absent).
+      - name: url
+        description: Absolute URL of the product page.
+
+  - name: stg_fx_rates
+    description: One row per snapshot date and currency with the USD to local currency rate.
+    columns:
+      - name: snapshot_date
+        description: Date of the run that captured the rate.
+        data_tests: [not_null]
+      - name: currency_code
+        description: ISO 4217 currency code.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['MXN', 'COP', 'BRL', 'ARS', 'CLP', 'PEN']
+      - name: base_currency
+        description: Base currency of the rate (always USD).
+      - name: usd_to_currency
+        description: Units of local currency per 1 USD.
+        data_tests: [not_null]
+      - name: source_name
+        description: FX provider that served the rate.
+      - name: fetched_at_utc
+        description: Timestamp when the rate was fetched.
+      - name: provider_updated_utc
+        description: Timestamp the provider says the rate was last updated.
