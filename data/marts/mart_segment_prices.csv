@@ -3,3 +3,5 @@ snapshot_segment_key,snapshot_date,segment,listings,avg_price_usd,median_price_u
 2026-12-07-Non-Gaming,2026-12-07,Non-Gaming,89,815.59,679.0,295.99,1381.13
 2026-12-08-Gaming,2026-12-08,Gaming,28,1207.57,1149.0,799.0,1799.0
 2026-12-08-Non-Gaming,2026-12-08,Non-Gaming,89,815.59,679.0,295.99,1381.13
+2026-12-10-Gaming,2026-12-10,Gaming,28,1207.57,1149.0,799.0,1799.0
+2026-12-10-Non-Gaming,2026-12-10,Non-Gaming,89,815.59,679.0,295.99,1381.13
