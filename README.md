@@ -5,6 +5,15 @@
 
 An end-to-end ETL project that scrapes laptop listings (price and specs) from a public scraping sandbox every day, converts prices into LATAM currencies with daily FX rates, loads everything into PostgreSQL, models it with dbt and publishes marts that feed a Power BI report. It mirrors a real retail price-tracking workflow: paginated scraping, Gaming vs Non-Gaming segmentation, Intel vs AMD CPU share, brand (OEM) share, period-over-period price changes and an accumulated history. No proprietary or company data is used.
 
+## Highlights
+
+- **Runs on its own every day.** A GitHub Actions schedule scrapes, validates, loads, models and exports, then commits the new snapshot back to the repository. It has collected daily snapshots since 7 December 2026, and every validation report so far has passed.
+- **Data quality in two layers.** Pre-load checks write a JSON report per run and stop the pipeline before bad data is committed; dbt tests (generic and singular) check the modeled tables again.
+- **Layered dbt model.** Staging, intermediate and marts, with a product dimension, a daily price fact and marts for brand share, Intel vs AMD CPU share, segment prices, top price movers and LATAM currency prices.
+- **Idempotent by design.** The database is rebuilt from the CSV history on every run, so re-running a day is always safe.
+- **Ready for BI.** Marts are published as CSV files that Power BI reads straight from GitHub, plus a Power BI Project (TMDL and PBIR) with DAX measures and a two-page report.
+- **Engineering practices.** pytest suite, ruff linting and `dbt parse` in CI on every push, Docker Compose for local PostgreSQL, and an offline demo on synthetic fixtures.
+
 ## Architecture
 
 ```mermaid
@@ -249,7 +258,7 @@ Report screenshot: coming soon.
 
 ## Limitations and next steps
 
-- The live sources were not reachable from the environment where the project was built, so the scraper was developed and tested against fixtures that mimic the site structure. The first scheduled run is the first real end-to-end test. If the site changes its markup, the parser has several selector fallbacks but may still need an update.
+- The scraper was first developed against fixtures that mimic the site structure, because the live sources were not reachable from the build environment. The scheduled runs against the live site have succeeded since 7 December 2026. If the site changes its markup, the parser has several selector fallbacks but may still need an update.
 - The sandbox serves fixed demo data, so real price movement will be small or zero. The pipeline, the history and the change logic are what this project demonstrates.
 - The Gaming segment and RAM, storage and OS parsing are regex heuristics on free text. Edge cases exist (for example a GPU memory size read as RAM when the description has no RAM token).
 - The FX fallback providers cover fewer currencies. If the primary provider is down and a fallback is incomplete, validation fails on purpose rather than loading partial rates.
